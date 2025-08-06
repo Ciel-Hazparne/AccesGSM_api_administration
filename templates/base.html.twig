@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Welcome!{% endblock %}</title>
+
+    {# Bootstrap JS #}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+   {% block stylesheets %}
+        {{ encore_entry_link_tags('app') }}
+        <link rel="stylesheet" href="{{ asset('css/style-login.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/style-info.css') }}">
+        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+        <link rel="shortcut icon" href="{{ asset('images/logostjo.ico') }}">
+    {% endblock %}
+</head>
+<body>
+<header>
+    {{ include('partials/header.html.twig') }}
+</header>
+
+{# Affichage des messages flash #}
+{% for label, messages in app.flashes %}
+    <div class="container mt-2">
+        {% for message in messages %}
+            <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                {{ message|raw }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            </div>
+        {% endfor %}
+    </div>
+{% endfor %}
+
+<main>
+    {% block body %}{% endblock %}
+</main>
+
+<footer class="container">
+    {{ include('partials/footer.html.twig') }}
+</footer>
+
+{% block javascripts %}
+    {{ encore_entry_script_tags('app') }}
+    <script>
+        const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+        const tooltipList = [...tooltipTriggerList].map(el => new bootstrap.Tooltip(el))
+    </script>
+{% endblock %}
+</body>
+</html>

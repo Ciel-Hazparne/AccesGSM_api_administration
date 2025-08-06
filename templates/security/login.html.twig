@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title 'Se connecter' %}
+
+{% block body %}
+{#  <div class="app-login app-content app-content-full container-fluid">#}
+    <br><br><br>
+    <div class="container">
+      <div class="page login-page">
+        <img class="login-logo" src="images/Stjo370px.jpg" alt="Logo St Jo">
+        <div class="login-container">
+          <div class="authentication-column account-authentication-column">
+            <p class="login-help"><strong><span class="text-primary">Appli Accès GSM</span></strong> réservée aux administrateurs</p>
+            {% if error %}
+              <div class="alert alert-danger">
+                {{ error.messageKey | trans(error.messagedata, 'security') }}
+              </div>
+            {% endif %}
+
+            <form action="{{ path('app_login') }}" method="post">
+              <div class="form-group">
+                <div class="input-group">
+                  <span class="input-group-addon">
+                    <i class="fa fa-user"></i>
+                  </span>
+                  <input type="email" value="{{ last_username }}" name="_username" id="inputUsername"
+                         placeholder="email" class="form-control" autocomplete="email" required autofocus>
+                </div>
+              </div>
+              <div class="form-group">
+                <div class="input-group">
+                <span class="input-group-addon">
+                  <i class="fa fa-lock"></i>
+                </span>
+                  <input type="password" name="_password" id="inputPassword" placeholder="Mot de passe"
+                         class="form-control" autocomplete="current-password" required>
+                  <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary w-100">Connexion</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br><br><br><br><br>
+{#  </div>#}
+{% endblock %}

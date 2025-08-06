@@ -1,0 +1,37 @@
+<nav class="navbar navbar-expand navbar-dark bg-dark mb-5" aria-label="Navbar Principal">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{{ path('app_homepage') }}">Accès GSM 2025</a>
+        {% if is_granted('ROLE_ADMIN') %}
+        <div class="collapse navbar-collapse" id="navbarsExample02">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link {% if current_menu is defined and current_menu == 'reservation' %}active{% endif %}"
+                       href="{{ path('app_reservation') }}"><i class="fa fa-calendar-check-o"></i> Réservations</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if current_menu is defined and current_menu == 'beneficiary' %}active{% endif %}"
+                       href="{{ path('app_beneficiary') }}"><i class="fa fa-user"></i> Bénéficiaires</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if current_menu is defined and current_menu == 'access' %}active{% endif %}"
+                       href="{{ path('app_access') }}"><i class="fa fa-arrow-circle-o-up"></i> Accès</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if current_menu is defined and current_menu == 'calendar' %}active{% endif %}"
+                       href="{{ path('app_calendar') }}"><i class="fa fa-calendar"></i> Calendrier des réservations</a>
+                </li>
+            </ul>
+            <ul class="navbar-nav mr-auto">
+                {% if app.user %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="fa fa-user-circle-o"></i> {{ app.user.email }}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('app_logout') }}"><i class="fa fa-sign-out"></i> Déconnexion</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+</nav>

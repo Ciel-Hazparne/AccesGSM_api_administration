@@ -1,0 +1,168 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accès{% endblock %}
+
+{% block body %}
+    <div class="container">
+        <h1>Accès</h1>
+        {#        Ajout d'un Access #}
+        <div class="container">
+            <div class="modal fade modal-lg " id="ModalAjout" tabindex="-1" aria-labelledby="ModalLabel"
+                 aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h1 class="modal-title fs-5" id="ModalLabel">Nouvel Access</h1>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <br>
+                        <div class="container">
+                            {{ form_start(form) }}
+                            <div class="row g-3 needs-validation">
+                                <div class="col-md-6">
+                                    <label for="validationServer01" class="form-label">Nom</label>
+                                    {{ form_widget(form.name) }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="validationServer02" class="form-label">Téléphone</label>
+                                    {{ form_widget(form.phone) }}
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="validationServer03" class="form-label">Port 1</label>
+                                    {{ form_widget(form.port1) }}
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="validationServer03" class="form-label">Port 2</label>
+                                    {{ form_widget(form.port2) }}
+                                </div>
+                            </div>
+                            <br>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-primary">Sauvegarder</button>
+                            {{ form_end(form) }}
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {#        Fin Ajout d'un Access #}
+        <br>
+        <table class="table table-striped table-bordered text-center">
+            <thead class="thead-light">
+            <tr>
+                <th scope="col">id</th>
+                <th scope="col">Nom</th>
+                <th scope="col">Numéro de téléphone</th>
+                <th scope="col">Port1</th>
+                <th scope="col">Port2</th>
+                <th scope="col">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% if access is iterable %}
+                {% for accesss in access %}
+                    <tr>
+                        <th scope="row">{{ accesss.id }}</th>
+                        <td>{{ accesss.name }}</td>
+                        <td>{{ accesss.phone }}</td>
+                        <td>{{ accesss.port1 }}</td>
+                        <td>{{ accesss.port2 }}</td>
+                        <td>
+                            <!-- Button trigger modal -->
+                            <button type="button" class="btn btn-warning" data-bs-toggle="modal"
+                                    data-bs-target="#ModalModif_{{ accesss.id }}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                     class="bi bi-tools" viewBox="0 0 16 16">
+                                    <path d="M1 0 0 1l2.2 3.081a1 1 0 0 0 .815.419h.07a1 1 0 0 1 .708.293l2.675 2.675-2.617 2.654A3.003 3.003 0 0 0 0 13a3 3 0 1 0 5.878-.851l2.654-2.617.968.968-.305.914a1 1 0 0 0 .242 1.023l3.27 3.27a.997.997 0 0 0 1.414 0l1.586-1.586a.997.997 0 0 0 0-1.414l-3.27-3.27a1 1 0 0 0-1.023-.242L10.5 9.5l-.96-.96 2.68-2.643A3.005 3.005 0 0 0 16 3q0-.405-.102-.777l-2.14 2.141L12 4l-.364-1.757L13.777.102a3 3 0 0 0-3.675 3.68L7.462 6.46 4.793 3.793a1 1 0 0 1-.293-.707v-.071a1 1 0 0 0-.419-.814zm9.646 10.646a.5.5 0 0 1 .708 0l2.914 2.915a.5.5 0 0 1-.707.707l-2.915-2.914a.5.5 0 0 1 0-.708M3 11l.471.242.529.026.287.445.445.287.026.529L5 13l-.242.471-.026.529-.445.287-.287.445-.529.026L3 15l-.471-.242L2 14.732l-.287-.445L1.268 14l-.026-.529L1 13l.242-.471.026-.529.445-.287.287-.445.529-.026z"/>
+                                </svg>
+                            </button>
+                            <!-- Modal -->
+                            <div class="modal fade modal-lg " id="ModalModif_{{ accesss.id }}" tabindex="-1"
+                                 aria-labelledby="ModalLabelModif_{{ accesss.id }}" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h1 class="modal-title fs-5" id="ModalLabelModif">{{ accesss.name }}</h1>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                    aria-label="Close">
+                                            </button>
+                                        </div>
+                                        <div class="container">
+                                            <div class="modal-body">
+                                                {{ form_start(formedit[accesss.id],{'action': path('access_edit', {id: accesss.id}) }) }}
+                                                <div class="row g-3 needs-validation">
+                                                    <div class="col-md-6">
+                                                        <label for="validationServer01" class="form-label">Nom</label>
+                                                        {{ form_widget(formedit[accesss.id].name) }}
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label for="validationServer02"
+                                                               class="form-label">Téléphone</label>
+                                                        {{ form_widget(formedit[accesss.id].phone) }}
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <label for="validationServer03" class="form-label">Port
+                                                            1</label>
+                                                        {{ form_widget(formedit[accesss.id].port1) }}
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label for="validationServer03" class="form-label">Port
+                                                            2</label>
+                                                        {{ form_widget(formedit[accesss.id].port2) }}
+                                                    </div>
+                                                </div>
+                                                <br>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <table class="table text-center">
+                                                <thead class="thead-light">
+                                                <tr>
+                                                    <th>
+                                                        <button type="submit" class="btn btn-primary">Sauvegarder
+                                                        </button>
+                                                    </th>
+                                                    {{ form_end(formedit[accesss.id]) }}
+                                                    <th>
+                                                        <form method="post"
+                                                              action="{{ path('access_delete', {id: accesss.id}) }}"
+                                                              style="display: inline-block"
+                                                              onsubmit="return confirm('Etes-vous sûr de supprimer {{ accesss.name }} ?')">
+                                                            <input type="hidden" name="_method" value="DELETE">
+                                                            <button type="submit" class="btn btn-danger">Supprimer
+                                                            </button>
+                                                        </form>
+                                                    </th>
+                                                    <th>
+                                                        <button type="button" class="btn btn-secondary"
+                                                                data-bs-dismiss="modal">
+                                                            Fermer
+                                                        </button>
+                                                    </th>
+                                                </tr>
+                                                </thead>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <a type="button" class="btn btn-info"
+                               href="{{ path('access_info', {'id': accesss.id}) }}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                     class="bi bi-info-circle" viewBox="0 0 16 16">
+                                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                                    <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/>
+                                </svg>
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            {% else %}
+                <h1>Pas de donné</h1>
+            {% endif %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

@@ -1,0 +1,266 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réservations{% endblock %}
+
+{% block body %}
+    <div class="container">
+        <h1>Réservations</h1>
+        {# Affichage des messages flash #}
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ type }}">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+        {# Modales pour afficher la confirmation de réservation en cas de chevauchement #}
+        {% if app.session.get('reservation') is not null %}
+            <div class="modal fade show" style="display:block; background-color: rgba(0,0,0,0.5);" id="overlapModal" tabindex="-1" role="dialog" aria-labelledby="overlapModalLabel" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header" d-flex align items-start>
+                            <h5 class="modal-title" id="overlapModalLabel">Réservation impossible</h5>
+                            <form method="post" action="{{ path('app_reservation_cancel') }}" class="ms-auto">
+                                <button type="submit" class="btn-close" aria-label="Close"></button>
+                            </form>
+                        </div>
+                        <div class="modal-body">
+                            {% for type, messages in app.flashes %}
+                                {% for message in messages %}
+                                    <div class="alert alert-{{ type }}">{% autoescape false %}{{ message }}{% endautoescape %}</div>
+                                {% endfor %}
+                            {% endfor %}
+                            <p>Un chevauchement a été détecté avec une autre réservation. Il est impossible de créer une nouvelle réservation sur ce créneau.</p>
+                        </div>
+                        <div class="text-center mb-4 mt-3>
+                            <form method="post" action="{{ path('app_reservation_cancel') }}">
+                                <button type="submit" class="btn btn-primary">Annuler</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {#        Ajout d'une réservation #}
+        <div class="container">
+            <div class="modal fade modal-lg " id="ModalAjout" tabindex="-1" aria-labelledby="ModalLabel"
+                 aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h1 class="modal-title fs-5" id="ModalLabel">Nouvelle Réservation</h1>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <br>
+                        <div class="container">
+                            {{ form_start(form) }}
+                            <div class="row g-3 needs-validation">
+                                <div class="col-md-3">
+                                    <label for="validationServer02" class="form-label">Date début</label>
+                                    {{ form_widget(form.start_date) }}
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="validationServer03" class="form-label">Heure début</label>
+                                    {{ form_widget(form.start_time) }}
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="validationServer03" class="form-label">Usager</label>
+                                    {{ form_widget(form.beneficiaryid) }}
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="validationServer03" class="form-label">Cycle</label>
+                                    {{ form_widget(form.cycle) }}
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="validationServer03" class="form-label">Date fin</label>
+                                    {{ form_widget(form.end_date) }}
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="validationServer03" class="form-label">Heure Fin</label>
+                                    {{ form_widget(form.end_time) }}
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="validationServer03" class="form-label">Accès</label>
+                                    {{ form_widget(form.accessid) }}
+                                </div>
+                            </div>
+                            <br>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-primary">Sauvegarder</button>
+                            {% for type, messages in app.flashes %}
+                                {% for message in messages %}
+                                    <div class="alert alert-{{ type }}">{{ message }}</div>
+                                {% endfor %}
+                            {% endfor %}
+                            {{ form_end(form) }}
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {#        Fin Ajout d'une réservation #}
+        <br>
+        <table class="table table-striped table-bordered text-center">
+            <thead class="thead-light">
+            <tr>
+                <th>{{ knp_pagination_sortable(reservation, 'id', 'id') }}</th>
+                <th>{{ knp_pagination_sortable(reservation, 'Date de début', 'start_date') }}</th>
+                <th>{{ knp_pagination_sortable(reservation, 'Date de fin', 'end_date') }}</th>
+                <th scope="col">Heure de début</th>
+                <th scope="col">Heure de fin</th>
+                <th scope="col">Cycle</th>
+                <th>{{ knp_pagination_sortable(reservation, 'Usager', 'beneficiaryid.lastname') }}</th>
+                <th>{{ knp_pagination_sortable(reservation, 'Accès', 'accessid.name') }}</th>
+                <th scope="col">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% set currentDate = "now"|date('Y/m/d') %}
+            {% set currentTime = "now"|date('H:i') %}
+            {% if reservation is iterable %}
+                {% for reservations in reservation %}
+                    <tr>
+                        <th scope="row">{{ reservations.id }}</th>
+                        <td>{{ reservations.startdate|date('Y/m/d') }}</td>
+                        <td>{{ reservations.enddate|date('Y/m/d') }}</td>
+                        <td>{{ reservations.starttime|date('H:i') }}</td>
+                        <td>{{ reservations.endtime|date('H:i') }}</td>
+                        <td>{{ reservations.cycle }}</td>
+                        <td>{{ reservations.beneficiaryid.Firstname }} {{ reservations.beneficiaryid.lastname }}</td>
+                        <td>{{ reservations.accessid.name }}</td>
+                        <td>
+                            <!-- Button trigger modal -->
+                            <button type="button" class="btn btn-warning" data-bs-toggle="modal"
+                                    data-bs-target="#ModalModif_{{ reservations.id }}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                     class="bi bi-tools" viewBox="0 0 16 16">
+                                    <path d="M1 0 0 1l2.2 3.081a1 1 0 0 0 .815.419h.07a1 1 0 0 1 .708.293l2.675 2.675-2.617 2.654A3.003 3.003 0 0 0 0 13a3 3 0 1 0 5.878-.851l2.654-2.617.968.968-.305.914a1 1 0 0 0 .242 1.023l3.27 3.27a.997.997 0 0 0 1.414 0l1.586-1.586a.997.997 0 0 0 0-1.414l-3.27-3.27a1 1 0 0 0-1.023-.242L10.5 9.5l-.96-.96 2.68-2.643A3.005 3.005 0 0 0 16 3q0-.405-.102-.777l-2.14 2.141L12 4l-.364-1.757L13.777.102a3 3 0 0 0-3.675 3.68L7.462 6.46 4.793 3.793a1 1 0 0 1-.293-.707v-.071a1 1 0 0 0-.419-.814zm9.646 10.646a.5.5 0 0 1 .708 0l2.914 2.915a.5.5 0 0 1-.707.707l-2.915-2.914a.5.5 0 0 1 0-.708M3 11l.471.242.529.026.287.445.445.287.026.529L5 13l-.242.471-.026.529-.445.287-.287.445-.529.026L3 15l-.471-.242L2 14.732l-.287-.445L1.268 14l-.026-.529L1 13l.242-.471.026-.529.445-.287.287-.445.529-.026z"/>
+                                </svg>
+                            </button>
+                            <!-- Modal -->
+                            <div class="modal fade modal-lg " id="ModalModif_{{ reservations.id }}" tabindex="-1"
+                                 aria-labelledby="ModalLabelModif_{{ reservations.id }}" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h1 class="modal-title fs-5"
+                                                id="ModalLabelModif_{{ reservations.id }}">{{ reservations.id }}</h1>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                    aria-label="Close"></button>
+                                        </div>
+                                        <div class="container">
+                                            <div class="modal-body">
+                                                {{ form_start(formedit[reservations.id],{'action': path('reservation_edit', {id: reservations.id}) }) }}
+                                                <div class="row g-3 needs-validation">
+                                                    <div class="col-md-3">
+                                                        <label for="validationServer02" class="form-label">Date
+                                                            début</label>
+                                                        {{ form_widget(formedit[reservations.id].start_date) }}
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <label for="validationServer03" class="form-label">Heure
+                                                            Début</label>
+                                                        {{ form_widget(formedit[reservations.id].start_time) }}
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <label for="validationServer03" class="form-label">Usager</label>
+                                                        {{ form_widget(formedit[reservations.id].beneficiaryid) }}
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <label for="validationServer03" class="form-label">Cycle</label>
+                                                        {{ form_widget(formedit[reservations.id].cycle) }}
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <label for="validationServer03" class="form-label">Date
+                                                            Fin</label>
+                                                        {{ form_widget(formedit[reservations.id].end_date) }}
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <label for="validationServer03" class="form-label">Heure
+                                                            Fin</label>
+                                                        {{ form_widget(formedit[reservations.id].end_time) }}
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <label for="validationServer03" class="form-label">Accès</label>
+                                                        {{ form_widget(formedit[reservations.id].accessid) }}
+                                                    </div>
+                                                </div>
+                                                <br>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <table class="table text-center">
+                                                <thead class="thead-light">
+                                                <tr>
+                                                    <th>
+                                                        <button type="submit" class="btn btn-primary">Sauvegarder
+                                                        </button>
+                                                    </th>
+                                                    {{ form_end(formedit[reservations.id]) }}
+                                                    <th>
+                                                        <form method="post"
+                                                              action="{{ path('reservation_delete', {id: reservations.id}) }}"
+                                                              style="display: inline-block"
+                                                              onsubmit="return confirm('Etes-vous sûr de supprimer {{ reservations.id }} ?')">
+                                                            <input type="hidden" name="_method" value="DELETE">
+                                                            <button type="submit" class="btn btn-danger">Supprimer
+                                                            </button>
+                                                        </form>
+                                                    </th>
+                                                    <th>
+                                                        <button type="button" class="btn btn-secondary"
+                                                                data-bs-dismiss="modal">
+                                                            Fermer
+                                                        </button>
+                                                    </th>
+                                                </tr>
+                                                </thead>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <a type="button" class="btn btn-info"
+                               href="{{ path('reservation_info', {'id': reservations.id}) }}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                     class="bi bi-info-circle" viewBox="0 0 16 16">
+                                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                                    <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/>
+                                </svg>
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            {% else %}
+                <h2>Pas de donnée</h2>
+            {% endif %}
+            </tbody>
+        </table>
+
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ModalAjout">
+            Créer une réservation
+        </button>
+        <p></p>
+        <div class="pagination">
+            {{ knp_pagination_render(reservation) }}
+        </div>
+    </div>
+{% endblock %}
+{% block javascripts %}
+    {{ encore_entry_script_tags('app') }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form[name="reservation"]');
+            form.addEventListener('submit', function(event) {
+                const warningFlash = document.querySelector('.alert-warning');
+                if (warningFlash) {
+                    event.preventDefault();
+                    if (confirm('Chevauchement détecté avec une autre réservation. Voulez-vous continuer ?')) {
+                        form.submit();
+                    }
+                }
+            });
+        });
+    </script>
+{% endblock %}

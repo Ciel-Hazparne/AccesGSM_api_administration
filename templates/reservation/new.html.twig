@@ -1,0 +1,106 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle Réservation{% endblock %}
+
+{% block body %}
+  <div class="container">
+    <h1>Nouvelle Réservation</h1>
+    {# Affichage des messages flash #}
+    {% for type, messages in app.flashes %}
+      {% for message in messages %}
+        <div class="alert alert-{{ type }}">{{ message }}</div>
+      {% endfor %}
+    {% endfor %}
+    <div class="container">
+      <div id="client-errors"></div>
+      {{ form_start(form) }}
+      <div class="row g-3 needs-validation">
+        <div class="col-md-3">
+          <label for="validationServer02" class="form-label">Date début</label>
+          {{ form_widget(form.start_date) }}
+          {{ form_errors(form.start_date) }}
+        </div>
+        <div class="col-md-3">
+          <label for="validationServer03" class="form-label">Heure début</label>
+          {{ form_widget(form.start_time) }}
+          {{ form_errors(form.start_time) }}
+        </div>
+        <div class="col-md-3">
+          <label for="validationServer03" class="form-label">Nom</label>
+          {{ form_widget(form.beneficiaryid) }}
+          {{ form_errors(form.beneficiaryid) }}
+        </div>
+        <div class="col-md-3">
+          <label for="validationServer03" class="form-label">Cycle</label>
+          {{ form_widget(form.cycle) }}
+          {{ form_errors(form.cycle) }}
+        </div>
+        <div class="col-md-3">
+          <label for="validationServer03" class="form-label">Date fin</label>
+          {{ form_widget(form.end_date) }}
+          {{ form_errors(form.end_date) }}
+        </div>
+        <div class="col-md-3">
+          <label for="validationServer03" class="form-label">Heure Fin</label>
+          {{ form_widget(form.end_time) }}
+          {{ form_errors(form.end_time) }}
+        </div>
+        <div class="col-md-3">
+          <label for="validationServer03" class="form-label">Accès</label>
+          {{ form_widget(form.accessid) }}
+          {{ form_errors(form.accessid) }}
+        </div>
+      </div>
+      <br>
+    </div>
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+  </div>
+{% endblock %}
+{% block javascripts %}
+  {{ encore_entry_script_tags('app') }}
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.querySelector('form');
+      const startDate = document.querySelector('#reservation_start_date');
+      const endDate = document.querySelector('#reservation_end_date');
+      const startTime = document.querySelector('#reservation_start_time');
+      const endTime = document.querySelector('#reservation_end_time');
+      const errorDiv = document.getElementById('client-errors');
+
+      form.addEventListener('submit', (e) => {
+        // On nettoie les erreurs précédentes
+        errorDiv.innerHTML = '';
+
+        const sd = startDate.value;
+        const ed = endDate.value;
+        const st = startTime.value;
+        const et = endTime.value;
+
+        if (!sd || !ed || !st || !et) return;
+
+        let errors = [];
+
+        if (sd === ed && st >= et) {
+          errors.push("L'heure de début doit être strictement inférieure à l'heure de fin lorsque les dates sont identiques.");
+        }
+
+        if (ed < sd) {
+          errors.push("La date de fin ne peut pas être antérieure à la date de début.");
+        }
+
+        if (errors.length > 0) {
+          e.preventDefault();
+          errors.forEach(msg => {
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-danger';
+            alert.innerText = msg;
+            errorDiv.appendChild(alert);
+          });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    });
+  </script>
+
+{% endblock %}
+

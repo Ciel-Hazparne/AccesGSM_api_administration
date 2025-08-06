@@ -1,0 +1,21 @@
+.heure {
+    font: 7px sans-serif;
+    padding: 0;
+
+    .success {
+        background-color: #89e69f;
+    }
+    .bigger {
+        font-size: larger;
+        font-weight:bold;
+        color: #ffffff
+    }
+    .biggerDate {
+        font-size: larger;
+        font-weight:bold;
+    }
+
+    .boldHeure {
+        font-weight:bold;
+    }
+}
